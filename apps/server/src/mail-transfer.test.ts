@@ -1,6 +1,13 @@
 import { expect, test, spyOn } from "bun:test";
 import { Gmail } from "@/gmail.ts";
-import { exportMail, importMail, parseMailFile, toMboxRecord, MAX_MAIL_FILE_BYTES } from "@/mail-transfer.ts";
+import {
+  exportMail,
+  importMail,
+  parseMailFile,
+  toMboxRecord,
+  MAX_IMPORT_FILE_BYTES,
+  MAX_IMPORT_MESSAGES,
+} from "@/mail-transfer.ts";
 
 const source = Buffer.from(
   "From: Alice <alice@example.com>\r\nTo: bob@example.com\r\nSubject: Archive\r\n" +
@@ -18,13 +25,13 @@ test("EML and MBOX preserve MIME attachments, From lines, and legacy bytes", () 
 });
 
 test("invalid files and excessive message counts are rejected before importing", () => {
-  for (const bytes of [Buffer.alloc(0), Buffer.from("not an email"), Buffer.alloc(MAX_MAIL_FILE_BYTES + 1)]) {
+  for (const bytes of [Buffer.alloc(0), Buffer.from("not an email"), Buffer.allocUnsafe(MAX_IMPORT_FILE_BYTES + 1)]) {
     expect(() => parseMailFile(bytes, "eml")).toThrow();
   }
   expect(() => parseMailFile(source, "mbox")).toThrow("envelope");
-  expect(() => parseMailFile(Buffer.concat(Array.from({ length: 501 }, () => toMboxRecord(source))), "mbox")).toThrow(
-    "500",
-  );
+  expect(() =>
+    parseMailFile(Buffer.concat(Array.from({ length: MAX_IMPORT_MESSAGES + 1 }, () => toMboxRecord(source))), "mbox"),
+  ).toThrow("10,000");
 });
 
 test("import reports partial success and syncs only successful messages", async () => {

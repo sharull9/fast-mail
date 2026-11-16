@@ -21,7 +21,7 @@ import { Accounts } from "@/accounts.ts";
 import { PairingGrants, SessionStore, type BrowserSessionRecord } from "@/pairing.ts";
 import { acquireServerOwnership } from "@/server-ownership.ts";
 import { listThreadsResponse } from "@/threads.ts";
-import { importMail, exportMail } from "@/mail-transfer.ts";
+import { importMail, exportMail, MAX_IMPORT_FILE_BYTES } from "@/mail-transfer.ts";
 import { handleSettingsRequest } from "@/settings.ts";
 import { handleChatRequest } from "@/chat.ts";
 
@@ -245,6 +245,8 @@ try {
     hostname: "127.0.0.1",
     port: env.MAILFAST_PORT,
     idleTimeout: 60,
+    // Bun rejects bodies over 128 MB by default; mail imports can be larger.
+    maxRequestBodySize: MAX_IMPORT_FILE_BYTES,
     routes: {
       // Google sign-in in the system browser, handled by Better Auth. No API token here:
       // the flow is protected by a one-time ticket, the OAuth state cookie and PKCE.

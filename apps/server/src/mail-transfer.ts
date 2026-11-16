@@ -3,11 +3,13 @@ import type { Gmail } from "@/gmail.ts";
 import { Priority } from "@/limiter.ts";
 
 export const MAX_MAIL_FILE_BYTES = 25 * 1024 * 1024;
+export const MAX_IMPORT_FILE_BYTES = 512 * 1024 * 1024;
+export const MAX_IMPORT_MESSAGES = 10_000;
 // mboxrd uses one extra '>' before every body line matching >*From.
 const ENVELOPE = /^From \S+ (?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) [^\r\n]+\r?\n/gm;
 
 export function parseMailFile(bytes: Uint8Array, format: "eml" | "mbox"): Buffer[] {
-  if (!bytes.length || bytes.length > MAX_MAIL_FILE_BYTES) throw new Error("Choose a nonempty file up to 25 MB.");
+  if (!bytes.length || bytes.length > MAX_IMPORT_FILE_BYTES) throw new Error("Choose a nonempty file up to 512 MB.");
   // Latin-1 keeps every byte intact, including legacy MIME encodings.
   const text = Buffer.from(bytes).toString("latin1");
   let messages: string[];
@@ -21,7 +23,7 @@ export function parseMailFile(bytes: Uint8Array, format: "eml" | "mbox"): Buffer
       return part.replace(/\r?\n$/, "").replace(/^>(>*From )/gm, "$1");
     });
   }
-  if (messages.length > 500) throw new Error("Import up to 500 messages per file.");
+  if (messages.length > MAX_IMPORT_MESSAGES) throw new Error("Import up to 10,000 messages per file.");
   return messages.map((message) => {
     const headerEnd = message.search(/\r?\n\r?\n/);
     if (headerEnd < 0 || !/^[\w-]+:[^\r\n]*/m.test(message.slice(0, headerEnd))) {
@@ -54,7 +56,7 @@ export async function importMail(
   let size = 0;
   for await (const chunk of req.body ?? []) {
     size += chunk.length;
-    if (size > MAX_MAIL_FILE_BYTES) return json({ error: "File exceeds 25 MB." }, 413);
+    if (size > MAX_IMPORT_FILE_BYTES) return json({ error: "File exceeds 512 MB." }, 413);
     chunks.push(chunk);
   }
   let messages: Buffer[];

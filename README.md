@@ -73,7 +73,7 @@ Open **Settings** from the account menu or search for `@settings` in the command
 - **Keyboard shortcuts:** record a new shortcut, disable an action, or restore defaults. Conflicting shortcuts are flagged before saving.
 - **Accounts:** change each account's Mailfast display name and compose signature, reconnect, or manage sign-in. These settings do not change your Google profile.
 - **Contacts:** manage the email recommendations extracted from mail, add addresses manually, and edit their names. Removing a recommendation hides it from suggestions; it can be restored later. Contacts and account details are stored separately for each mailbox.
-- **Mail data:** import EML or MBOX files. Export individual messages as EML, or conversations and selected conversations as MBOX, from their menus. Imports and exports preserve attachments and support up to 500 messages and 25 MB per file or export.
+- **Mail data:** import EML or MBOX files. Export individual messages as EML, or conversations and selected conversations as MBOX, from their menus. Imports and exports preserve attachments. Imports support up to 10,000 messages and 512 MB per file; exports support up to 500 messages and 25 MB.
 
 ## Development
 

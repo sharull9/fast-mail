@@ -88,7 +88,7 @@ export function ImportMailDialog({
         <DialogHeader>
           <DialogTitle>Import mail</DialogTitle>
           <DialogDescription>
-            Add .eml or .mbox files to {account}. Attachments are included. Up to 25 MB and 500 messages per file.
+            Add .eml or .mbox files to {account}. Attachments are included. Up to 512 MB and 10,000 messages per file.
             Importing a file again may create duplicates.
           </DialogDescription>
         </DialogHeader>
@@ -103,9 +103,9 @@ export function ImportMailDialog({
               const selected = Array.from(event.target.files ?? []);
               setStatus("");
               const invalid = selected.some(
-                (file) => !/\.(eml|mbox)$/i.test(file.name) || !file.size || file.size > 25 * 1024 * 1024,
+                (file) => !/\.(eml|mbox)$/i.test(file.name) || !file.size || file.size > 512 * 1024 * 1024,
               );
-              setError(invalid ? "Choose nonempty .eml or .mbox files up to 25 MB each." : "");
+              setError(invalid ? "Choose nonempty .eml or .mbox files up to 512 MB each." : "");
               setFiles(invalid ? [] : selected);
             }}
           />

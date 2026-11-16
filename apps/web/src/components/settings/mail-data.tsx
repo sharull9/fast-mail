@@ -11,8 +11,8 @@ export function MailDataSettings() {
       <section>
         <h3 className="text-sm font-semibold">Import mail</h3>
         <p className="my-3 text-sm leading-relaxed text-muted-foreground">
-          Import EML or MBOX files into {data?.account}. Attachments are preserved. Each file can contain up to 500
-          messages and be up to 25 MB.
+          Import EML or MBOX files into {data?.account}. Attachments are preserved. Each file can contain up to 10,000
+          messages and be up to 512 MB.
         </p>
         <Button size="sm" onClick={() => setOpen(true)}>
           Import mail
